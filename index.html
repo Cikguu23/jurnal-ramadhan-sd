@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jurnal Ramadhan SD Negeri 008 Purnama</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Quicksand', sans-serif; }
+    .font-amiri { font-family: 'Amiri', serif; }
+    .gradient-bg { background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%); }
+    .card-glass { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); }
+    .islamic-pattern { 
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23fcd34d' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .moon-glow { filter: drop-shadow(0 0 20px rgba(252, 211, 77, 0.5)); }
+    .badge-shine { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%); }
+    .tab-active { background: linear-gradient(135deg, #059669 0%, #047857 100%); color: white; }
+    .checkbox-islamic:checked { background-color: #059669; border-color: #059669; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    @keyframes pulse-glow { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+    .animate-float { animation: float 3s ease-in-out infinite; }
+    .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    .star-decoration { position: absolute; width: 8px; height: 8px; background: #fcd34d; border-radius: 50%; }
+    input[type="checkbox"] { accent-color: #059669; }
+    .leaderboard-gold { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+    .leaderboard-silver { background: linear-gradient(135deg, #9ca3af, #6b7280); }
+    .leaderboard-bronze { background: linear-gradient(135deg, #d97706, #b45309); }
+  </style>
+</head>
+<body class="h-full bg-emerald-900">
+  <div id="app" class="h-full overflow-auto gradient-bg islamic-pattern">
+    <!-- Header -->
+    <header class="relative px-4 py-6 text-center text-white">
+      <div class="absolute top-4 left-4 w-2 h-2 bg-yellow-300 rounded-full animate-pulse-glow"></div>
+      <div class="absolute top-8 right-8 w-3 h-3 bg-yellow-200 rounded-full animate-pulse-glow" style="animation-delay: 0.5s;"></div>
+      <div class="absolute top-16 left-12 w-2 h-2 bg-yellow-400 rounded-full animate-pulse-glow" style="animation-delay: 1s;"></div>
+      
+      <!-- Logo dan Judul -->
+      <div class="flex items-center justify-center gap-3 mb-2">
+        <svg class="w-14 h-14 moon-glow animate-float" viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id="moonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#fcd34d"/>
+              <stop offset="100%" style="stop-color:#f59e0b"/>
+            </linearGradient>
+          </defs>
+          <path d="M50 10 C25 10 10 35 10 50 C10 75 30 90 50 90 C40 80 35 65 35 50 C35 35 40 20 50 10" fill="url(#moonGrad)"/>
+          <circle cx="70" cy="25" r="3" fill="#fcd34d" opacity="0.8"/>
+          <circle cx="80" cy="40" r="2" fill="#fcd34d" opacity="0.6"/>
+          <circle cx="75" cy="55" r="2.5" fill="#fcd34d" opacity="0.7"/>
+        </svg>
+        <div>
+          <h1 id="main-title" class="text-2xl md:text-3xl font-bold drop-shadow-lg">📿 Jurnal Ramadhan</h1>
+          <p id="school-name" class="text-emerald-200 text-sm md:text-base">SD Negeri 008 Purnama</p>
+        </div>
+      </div>
+      <p id="motivation-text" class="text-yellow-200 text-sm font-amiri italic mt-2">"Semangat beribadah di bulan suci Ramadhan!"</p>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="px-4 mb-4">
+      <div class="flex bg-white/20 rounded-2xl p-1 max-w-lg mx-auto">
+        <button onclick="switchTab('jurnal')" id="tab-jurnal" class="flex-1 py-2 px-3 rounded-xl text-sm font-semibold transition-all duration-300 tab-active">
+          ✏️ Isi Jurnal
+        </button>
+        <button onclick="switchTab('riwayat')" id="tab-riwayat" class="flex-1 py-2 px-3 rounded-xl text-sm font-semibold transition-all duration-300 text-white/80 hover:bg-white/10">
+          📋 Riwayat
+        </button>
+        <button onclick="switchTab('statistik')" id="tab-statistik" class="flex-1 py-2 px-3 rounded-xl text-sm font-semibold transition-all duration-300 text-white/80 hover:bg-white/10">
+          📊 Statistik
+        </button>
+        <button onclick="switchTab('leaderboard')" id="tab-leaderboard" class="flex-1 py-2 px-3 rounded-xl text-sm font-semibold transition-all duration-300 text-white/80 hover:bg-white/10">
+          🏆 Top 10
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="px-4 pb-8">
+      <!-- TAB 1: Form Jurnal -->
+      <section id="content-jurnal" class="max-w-lg mx-auto">
+        <form id="journal-form" class="card-glass rounded-2xl p-5 shadow-xl">
+          <!-- Data Siswa -->
+          <div class="mb-6">
+            <h3 class="text-emerald-800 font-bold text-lg mb-3 flex items-center gap-2">
+              <span class="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center">👤</span>
+              Data Siswa
+            </h3>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-emerald-700 text-sm font-medium mb-1">Nama Lengkap</label>
+                <input type="text" id="input-nama" required placeholder="Masukkan nama lengkap" 
+                  class="w-full px-4 py-2.5 border-2 border-emerald-200 rounded-xl focus:border-emerald-500 focus:outline-none transition-colors">
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-emerald-700 text-sm font-medium mb-1">Kelas</label>
+                  <select id="input-kelas" required class="w-full px-4 py-2.5 border-2 border-emerald-200 rounded-xl focus:border-emerald-500 focus:outline-none transition-colors bg-white">
+                    <option value="">Pilih Kelas</option>
+                    <option value="1A">Kelas 1A</option>
+                    <option value="1B">Kelas 1B</option>
+                    <option value="1C">Kelas 1C</option>
+                    <option value="2A">Kelas 2A</option>
+                    <option value="2B">Kelas 2B</option>
+                    <option value="2C">Kelas 2C</option>
+                    <option value="2D">Kelas 2D</option>
+                    <option value="3A">Kelas 3A</option>
+                    <option value="3B">Kelas 3B</option>
+                    <option value="3C">Kelas 3C</option>
+                    <option value="3D">Kelas 3D</option>
+                    <option value="4A">Kelas 4A</option>
+                    <option value="4B">Kelas 4B</option>
+                    <option value="4C">Kelas 4C</option>
+                    <option value="4D">Kelas 4D</option>
+                    <option value="5A">Kelas 5A</option>
+                    <option value="5B">Kelas 5B</option>
+                    <option value="5C">Kelas 5C</option>
+                    <option value="6A">Kelas 6A</option>
+                    <option value="6B">Kelas 6B</option>
+                    <option value="6C">Kelas 6C</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-emerald-700 text-sm font-medium mb-1">Tanggal</label>
+                  <input type="date" id="input-tanggal" required 
+                    class="w-full px-4 py-2.5 border-2 border-emerald-200 rounded-xl focus:border-emerald-500 focus:outline-none transition-colors">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ibadah Shalat -->
+          <div class="mb-6">
+            <h3 class="text-emerald-800 font-bold text-lg mb-3 flex items-center gap-2">
+              <span class="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center">🕌</span>
+              Ibadah Shalat
+            </h3>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center gap-3 p-3 bg-emerald-50 rounded-xl cursor-pointer hover:bg-emerald-100 transition-colors">
+                <input type="checkbox" id="check-subuh" class="w-5 h-5 rounded">
+                <span class="text-emerald-700 font-medium">🌅 Subuh</span>
+              </label>
+              <label class="flex items-center gap-3 p-3 bg-emerald-50 rounded-xl cursor-pointer hover:bg-emerald-100 transition-colors">
+                <input type="checkbox" id="check-dzuhur" class="w-5 h-5 rounded">
+                <span class="text-emerald-700 font-medium">☀️ Dzuhur</span>
+              </label>
+              <label class="flex items-center gap-3 p-3 bg-emerald-50 rounded-xl cursor-pointer hover:bg-emerald-100 transition-colors">
+                <input type="checkbox" id="check-ashar" class="w-5 h-5 rounded">
+                <span class="text-emerald-700 font-medium">🌤️ Ashar</span>
+              </label>
+              <label class="flex items-center gap-3 p-3 bg-emerald-50 rounded-xl cursor-pointer hover:bg-emerald-100 transition-colors">
+                <input type="checkbox" id="check-maghrib" class="w-5 h-5 rounded">
+                <span class="text-emerald-700 font-medium">🌅 Maghrib</span>
+              </label>
+              <label class="flex items-center gap-3 p-3 bg-emerald-50 rounded-xl cursor-pointer hover:bg-emerald-100 transition-colors">
+                <input type="checkbox" id="check-isya" class="w-5 h-5 rounded">
+                <span class="text-emerald-700 font-medium">🌙 Isya</span>
+              </label>
+              <label class="flex items-center gap-3 p-3 bg-yellow-50 rounded-xl cursor-pointer hover:bg-yellow-100 transition-colors border-2 border-yellow-200">
+                <input type="checkbox" id="check-tarawih" class="w-5 h-5 rounded">
+                <span class="text-yellow-700 font-medium">⭐ Tarawih</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Kegiatan Lainnya -->
+          <div class="mb-6">
+            <h3 class="text-emerald-800 font-bold text-lg mb-3 flex items-center gap-2">
+              <span class="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center">📝</span>
+              Kegiatan Lainnya
+            </h3>
+            <div class="grid grid-cols-1 gap-2 mb-3">
+              <label class="flex items-center gap-3 p-3 bg-orange-50 rounded-xl cursor-pointer hover:bg-orange-100 transition-colors">
+                <input type="checkbox" id="check-sahur" class="w-5 h-5 rounded">
+                <span class="text-orange-700 font-medium">🍽️ Sahur</span>
+              </label>
+              <label class="flex items-center gap-3 p-3 bg-pink-50 rounded-xl cursor-pointer hover:bg-pink-100 transition-colors">
+                <input type="checkbox" id="check-sedekah" class="w-5 h-5 rounded">
+                <span class="text-pink-700 font-medium">💝 Sedekah</span>
+              </label>
+              <label class="flex items-center gap-3 p-3 bg-blue-50 rounded-xl cursor-pointer hover:bg-blue-100 transition-colors">
+                <input type="checkbox" id="check-quran" class="w-5 h-5 rounded">
+                <span class="text-blue-700 font-medium">📖 Baca Al-Quran</span>
+              </label>
+            </div>
+            <div>
+              <label class="block text-emerald-700 text-sm font-medium mb-1">Catatan Refleksi (Opsional)</label>
+              <textarea id="input-catatan" rows="3" placeholder="Tuliskan pengalaman atau refleksi hari ini..."
+                class="w-full px-4 py-2.5 border-2 border-emerald-200 rounded-xl focus:border-emerald-500 focus:outline-none transition-colors resize-none"></textarea>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" id="btn-submit" 
+            class="w-full py-3 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white font-bold rounded-xl hover:from-emerald-700 hover:to-emerald-800 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+            💾 Simpan Jurnal
+          </button>
+          
+          <!-- Success Message -->
+          <div id="success-message" class="hidden mt-4 p-4 bg-green-100 border-2 border-green-300 rounded-xl text-green-700 text-center font-medium">
+            ✅ Jurnal berhasil disimpan!
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 2: Riwayat -->
+      <section id="content-riwayat" class="max-w-2xl mx-auto hidden">
+        <div class="card-glass rounded-2xl p-5 shadow-xl">
+          <h3 class="text-emerald-800 font-bold text-xl mb-4 flex items-center gap-2">
+            <span class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">📋</span>
+            Riwayat Jurnal
+          </h3>
+          
+          <!-- Search & Filter -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+            <div>
+              <input type="text" id="search-nama" placeholder="🔍 Cari nama siswa..." 
+                class="w-full px-4 py-2.5 border-2 border-emerald-200 rounded-xl focus:border-emerald-500 focus:outline-none transition-colors">
+            </div>
+            <div>
+              <select id="filter-kelas" class="w-full px-4 py-2.5 border-2 border-emerald-200 rounded-xl focus:border-emerald-500 focus:outline-none transition-colors bg-white">
+                <option value="">Semua Kelas</option>
+                <option value="1A">Kelas 1A</option>
+                <option value="1B">Kelas 1B</option>
+                <option value="1C">Kelas 1C</option>
+                <option value="2A">Kelas 2A</option>
+                <option value="2B">Kelas 2B</option>
+                <option value="2C">Kelas 2C</option>
+                <option value="2D">Kelas 2D</option>
+                <option value="3A">Kelas 3A</option>
+                <option value="3B">Kelas 3B</option>
+                <option value="3C">Kelas 3C</option>
+                <option value="3D">Kelas 3D</option>
+                <option value="4A">Kelas 4A</option>
+                <option value="4B">Kelas 4B</option>
+                <option value="4C">Kelas 4C</option>
+                <option value="4D">Kelas 4D</option>
+                <option value="5A">Kelas 5A</option>
+                <option value="5B">Kelas 5B</option>
+                <option value="5C">Kelas 5C</option>
+                <option value="6A">Kelas 6A</option>
+                <option value="6B">Kelas 6B</option>
+                <option value="6C">Kelas 6C</option>
+              </select>
+            </div>
+          </div>
+          
+          <!-- Export Button -->
+          <button onclick="exportToPDF()" class="mb-4 px-4 py-2 bg-gradient-to-r from-yellow-500 to-orange-500 text-white font-semibold rounded-xl hover:from-yellow-600 hover:to-orange-600 transition-all duration-300 shadow-md">
+            📄 Export ke PDF
+          </button>
+          
+          <div id="riwayat-list" class="space-y-3 max-h-96 overflow-y-auto">
+            <p class="text-gray-500 text-center py-8">Belum ada data jurnal tersimpan</p>
+          </div>
+          
+          <p id="riwayat-count" class="text-sm text-gray-500 mt-4 text-center"></p>
+        </div>
+      </section>
+
+      <!-- TAB 3: Statistik -->
+      <section id="content-statistik" class="max-w-2xl mx-auto hidden">
+        <div class="card-glass rounded-2xl p-5 shadow-xl">
+          <h3 class="text-emerald-800 font-bold text-xl mb-4 flex items-center gap-2">
+            <span class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">📊</span>
+            Statistik Ibadah
+          </h3>
+          
+          <!-- Badges Section -->
+          <div id="badges-section" class="mb-6">
+            <h4 class="text-emerald-700 font-semibold mb-3">🏅 Lencana Terkumpul</h4>
+            <div id="badges-container" class="flex flex-wrap gap-2">
+              <p class="text-gray-500 text-sm">Belum ada lencana</p>
+            </div>
+          </div>
+          
+          <!-- Progress Bars -->
+          <div class="space-y-4 mb-6">
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-emerald-700 font-medium">🕌 Shalat Wajib</span>
+                <span id="stat-shalat-persen" class="text-emerald-600 font-bold">0%</span>
+              </div>
+              <div class="h-4 bg-emerald-100 rounded-full overflow-hidden">
+                <div id="stat-shalat-bar" class="h-full bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-yellow-700 font-medium">⭐ Shalat Tarawih</span>
+                <span id="stat-tarawih-persen" class="text-yellow-600 font-bold">0%</span>
+              </div>
+              <div class="h-4 bg-yellow-100 rounded-full overflow-hidden">
+                <div id="stat-tarawih-bar" class="h-full bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-orange-700 font-medium">🍽️ Sahur</span>
+                <span id="stat-sahur-persen" class="text-orange-600 font-bold">0%</span>
+              </div>
+              <div class="h-4 bg-orange-100 rounded-full overflow-hidden">
+                <div id="stat-sahur-bar" class="h-full bg-gradient-to-r from-orange-500 to-orange-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-blue-700 font-medium">📖 Baca Al-Quran</span>
+                <span id="stat-quran-persen" class="text-blue-600 font-bold">0%</span>
+              </div>
+              <div class="h-4 bg-blue-100 rounded-full overflow-hidden">
+                <div id="stat-quran-bar" class="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-pink-700 font-medium">💝 Sedekah</span>
+                <span id="stat-sedekah-persen" class="text-pink-600 font-bold">0%</span>
+              </div>
+              <div class="h-4 bg-pink-100 rounded-full overflow-hidden">
+                <div id="stat-sedekah-bar" class="h-full bg-gradient-to-r from-pink-500 to-pink-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Stats Grid -->
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+            <div class="bg-emerald-50 rounded-xl p-4 text-center">
+              <p class="text-3xl font-bold text-emerald-600" id="stat-total-entries">0</p>
+              <p class="text-sm text-emerald-700">Total Jurnal</p>
+            </div>
+            <div class="bg-yellow-50 rounded-xl p-4 text-center">
+              <p class="text-3xl font-bold text-yellow-600" id="stat-total-tarawih">0</p>
+              <p class="text-sm text-yellow-700">Total Tarawih</p>
+            </div>
+            <div class="bg-blue-50 rounded-xl p-4 text-center">
+              <p class="text-3xl font-bold text-blue-600" id="stat-total-quran">0</p>
+              <p class="text-sm text-blue-700">Total Mengaji</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Leaderboard -->
+      <section id="content-leaderboard" class="max-w-2xl mx-auto hidden">
+        <div class="card-glass rounded-2xl p-5 shadow-xl">
+          <h3 class="text-emerald-800 font-bold text-xl mb-4 flex items-center gap-2">
+            <span class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">🏆</span>
+            Top 10 Siswa Terbaik
+          </h3>
+          <p class="text-gray-600 text-sm mb-4">Berdasarkan konsistensi ibadah selama Ramadhan</p>
+          
+          <div id="leaderboard-list" class="space-y-3">
+            <p class="text-gray-500 text-center py-8">Belum ada data untuk ditampilkan</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+      <div class="bg-white rounded-2xl p-6 mx-4 max-w-sm w-full shadow-2xl">
+        <h4 class="text-lg font-bold text-gray-800 mb-2">🗑️ Hapus Jurnal?</h4>
+        <p class="text-gray-600 mb-4">Data yang dihapus tidak dapat dikembalikan.</p>
+        <div class="flex gap-3">
+          <button onclick="cancelDelete()" class="flex-1 py-2 px-4 bg-gray-200 text-gray-700 rounded-xl font-medium hover:bg-gray-300 transition-colors">
+            Batal
+          </button>
+          <button onclick="confirmDelete()" id="btn-confirm-delete" class="flex-1 py-2 px-4 bg-red-500 text-white rounded-xl font-medium hover:bg-red-600 transition-colors">
+            Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 bg-black/30 flex items-center justify-center z-50 hidden">
+      <div class="bg-white rounded-2xl p-6 shadow-2xl flex flex-col items-center">
+        <div class="w-12 h-12 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mb-3"></div>
+        <p class="text-emerald-700 font-medium">Memproses...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Global state
+    let allJournalData = [];
+    let deleteTargetId = null;
+    let currentSearchTerm = '';
+    let currentFilterKelas = '';
+
+    // Default config
+    const defaultConfig = {
+      app_title: 'Jurnal Ramadhan',
+      school_name: 'SD Negeri 008 Purnama',
+      motivation_message: 'Semangat beribadah di bulan suci Ramadhan!',
+      background_color: '#064e3b',
+      text_color: '#ffffff',
+      accent_color: '#fcd34d',
+      card_color: '#ffffff',
+      button_color: '#059669'
+    };
+
+    // Set today's date as default
+    document.getElementById('input-tanggal').valueAsDate = new Date();
+
+    // Data Handler for SDK
+    const dataHandler = {
+      onDataChanged(data) {
+        allJournalData = data;
+        renderRiwayat();
+        updateStatistics();
+        updateLeaderboard();
+      }
+    };
+
+    // Initialize SDKs
+    async function initApp() {
+      // Initialize Element SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (config) => {
+            document.getElementById('main-title').textContent = '📿 ' + (config.app_title || defaultConfig.app_title);
+            document.getElementById('school-name').textContent = config.school_name || defaultConfig.school_name;
+            document.getElementById('motivation-text').textContent = '"' + (config.motivation_message || defaultConfig.motivation_message) + '"';
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.background_color || defaultConfig.background_color,
+                set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+              },
+              {
+                get: () => config.accent_color || defaultConfig.accent_color,
+                set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+              },
+              {
+                get: () => config.card_color || defaultConfig.card_color,
+                set: (v) => { config.card_color = v; window.elementSdk.setConfig({ card_color: v }); }
+              },
+              {
+                get: () => config.button_color || defaultConfig.button_color,
+                set: (v) => { config.button_color = v; window.elementSdk.setConfig({ button_color: v }); }
+              }
+            ],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ['app_title', config.app_title || defaultConfig.app_title],
+            ['school_name', config.school_name || defaultConfig.school_name],
+            ['motivation_message', config.motivation_message || defaultConfig.motivation_message]
+          ])
+        });
+      }
+
+      // Initialize Data SDK
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize Data SDK');
+        }
+      }
+    }
+
+    // Tab switching
+    function switchTab(tabName) {
+      const tabs = ['jurnal', 'riwayat', 'statistik', 'leaderboard'];
+      tabs.forEach(tab => {
+        document.getElementById(`tab-${tab}`).classList.remove('tab-active');
+        document.getElementById(`tab-${tab}`).classList.add('text-white/80');
+        document.getElementById(`content-${tab}`).classList.add('hidden');
+      });
+      
+      document.getElementById(`tab-${tabName}`).classList.add('tab-active');
+      document.getElementById(`tab-${tabName}`).classList.remove('text-white/80');
+      document.getElementById(`content-${tabName}`).classList.remove('hidden');
+    }
+
+    // Form submission
+    document.getElementById('journal-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if (allJournalData.length >= 999) {
+        showMessage('⚠️ Batas maksimum 999 jurnal tercapai. Hapus beberapa data terlebih dahulu.', 'warning');
+        return;
+      }
+
+      showLoading(true);
+      
+      const journalEntry = {
+        nama: document.getElementById('input-nama').value.trim(),
+        kelas: document.getElementById('input-kelas').value,
+        tanggal: document.getElementById('input-tanggal').value,
+        subuh: document.getElementById('check-subuh').checked,
+        dzuhur: document.getElementById('check-dzuhur').checked,
+        ashar: document.getElementById('check-ashar').checked,
+        maghrib: document.getElementById('check-maghrib').checked,
+        isya: document.getElementById('check-isya').checked,
+        tarawih: document.getElementById('check-tarawih').checked,
+        sahur: document.getElementById('check-sahur').checked,
+        sedekah: document.getElementById('check-sedekah').checked,
+        baca_quran: document.getElementById('check-quran').checked,
+        catatan: document.getElementById('input-catatan').value.trim(),
+        created_at: new Date().toISOString()
+      };
+
+      if (window.dataSdk) {
+        const result = await window.dataSdk.create(journalEntry);
+        showLoading(false);
+        
+        if (result.isOk) {
+          showMessage('✅ Jurnal berhasil disimpan!', 'success');
+          resetForm();
+        } else {
+          showMessage('❌ Gagal menyimpan jurnal. Silakan coba lagi.', 'error');
+        }
+      }
+    });
+
+    // Reset form
+    function resetForm() {
+      document.getElementById('input-nama').value = '';
+      document.getElementById('input-kelas').value = '';
+      document.getElementById('input-tanggal').valueAsDate = new Date();
+      document.getElementById('check-subuh').checked = false;
+      document.getElementById('check-dzuhur').checked = false;
+      document.getElementById('check-ashar').checked = false;
+      document.getElementById('check-maghrib').checked = false;
+      document.getElementById('check-isya').checked = false;
+      document.getElementById('check-tarawih').checked = false;
+      document.getElementById('check-sahur').checked = false;
+      document.getElementById('check-sedekah').checked = false;
+      document.getElementById('check-quran').checked = false;
+      document.getElementById('input-catatan').value = '';
+    }
+
+    // Show message
+    function showMessage(text, type) {
+      const msgEl = document.getElementById('success-message');
+      msgEl.textContent = text;
+      msgEl.className = 'mt-4 p-4 rounded-xl text-center font-medium';
+      
+      if (type === 'success') {
+        msgEl.classList.add('bg-green-100', 'border-2', 'border-green-300', 'text-green-700');
+      } else if (type === 'error') {
+        msgEl.classList.add('bg-red-100', 'border-2', 'border-red-300', 'text-red-700');
+      } else if (type === 'warning') {
+        msgEl.classList.add('bg-yellow-100', 'border-2', 'border-yellow-300', 'text-yellow-700');
+      }
+      
+      msgEl.classList.remove('hidden');
+      setTimeout(() => msgEl.classList.add('hidden'), 3000);
+    }
+
+    // Show/hide loading
+    function showLoading(show) {
+      document.getElementById('loading-overlay').classList.toggle('hidden', !show);
+      document.getElementById('btn-submit').disabled = show;
+    }
+
+    // Render riwayat list
+    function renderRiwayat() {
+      const listEl = document.getElementById('riwayat-list');
+      const countEl = document.getElementById('riwayat-count');
+      
+      let filteredData = allJournalData;
+      
+      // Apply search filter
+      if (currentSearchTerm) {
+        filteredData = filteredData.filter(item => 
+          item.nama.toLowerCase().includes(currentSearchTerm.toLowerCase())
+        );
+      }
+      
+      // Apply class filter
+      if (currentFilterKelas) {
+        filteredData = filteredData.filter(item => item.kelas === currentFilterKelas);
+      }
+      
+      // Sort by date (newest first)
+      filteredData.sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
+      
+      if (filteredData.length === 0) {
+        listEl.innerHTML = '<p class="text-gray-500 text-center py-8">Tidak ada data ditemukan</p>';
+        countEl.textContent = '';
+        return;
+      }
+      
+      listEl.innerHTML = filteredData.map(item => {
+        const shalatCount = [item.subuh, item.dzuhur, item.ashar, item.maghrib, item.isya].filter(Boolean).length;
+        const badges = getBadgesForEntry(item);
+        const dateFormatted = new Date(item.tanggal).toLocaleDateString('id-ID', { 
+          weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+        });
+        
+        return `
+          <div class="bg-gradient-to-r from-emerald-50 to-white p-4 rounded-xl border-l-4 border-emerald-500 hover:shadow-md transition-shadow" data-id="${item.__backendId}">
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <h4 class="font-bold text-emerald-800">${item.nama}</h4>
+                <p class="text-sm text-gray-600">Kelas ${item.kelas} • ${dateFormatted}</p>
+              </div>
+              <button onclick="initiateDelete('${item.__backendId}')" class="text-red-500 hover:text-red-700 hover:bg-red-50 p-2 rounded-lg transition-colors">
+                🗑️
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-1 mb-2">
+              <span class="px-2 py-1 text-xs rounded-full ${shalatCount === 5 ? 'bg-emerald-500 text-white' : 'bg-emerald-100 text-emerald-700'}">
+                🕌 ${shalatCount}/5 Shalat
+              </span>
+              ${item.tarawih ? '<span class="px-2 py-1 text-xs bg-yellow-100 text-yellow-700 rounded-full">⭐ Tarawih</span>' : ''}
+              ${item.sahur ? '<span class="px-2 py-1 text-xs bg-orange-100 text-orange-700 rounded-full">🍽️ Sahur</span>' : ''}
+              ${item.baca_quran ? '<span class="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded-full">📖 Mengaji</span>' : ''}
+              ${item.sedekah ? '<span class="px-2 py-1 text-xs bg-pink-100 text-pink-700 rounded-full">💝 Sedekah</span>' : ''}
+            </div>
+            ${badges.length > 0 ? `
+              <div class="flex flex-wrap gap-1">
+                ${badges.map(b => `<span class="px-2 py-1 text-xs badge-shine text-white rounded-full font-medium">${b}</span>`).join('')}
+              </div>
+            ` : ''}
+            ${item.catatan ? `<p class="text-sm text-gray-600 mt-2 italic">"${item.catatan}"</p>` : ''}
+          </div>
+        `;
+      }).join('');
+      
+      countEl.textContent = `Menampilkan ${filteredData.length} dari ${allJournalData.length} jurnal`;
+    }
+
+    // Get badges for entry
+    function getBadgesForEntry(item) {
+      const badges = [];
+      const shalatCount = [item.subuh, item.dzuhur, item.ashar, item.maghrib, item.isya].filter(Boolean).length;
+      
+      if (shalatCount === 5) badges.push('🏅 Shalat Sempurna');
+      if (item.sahur) badges.push('🌟 Sahur Master');
+      if (shalatCount === 5 && item.tarawih) badges.push('⭐ Malam Berkah');
+      if (item.sedekah && item.baca_quran) badges.push('💎 Hati Mulia');
+      
+      return badges;
+    }
+
+    // Delete functions
+    function initiateDelete(id) {
+      deleteTargetId = id;
+      document.getElementById('delete-modal').classList.remove('hidden');
+    }
+
+    function cancelDelete() {
+      deleteTargetId = null;
+      document.getElementById('delete-modal').classList.add('hidden');
+    }
+
+    async function confirmDelete() {
+      if (!deleteTargetId) return;
+      
+      const itemToDelete = allJournalData.find(item => item.__backendId === deleteTargetId);
+      if (!itemToDelete) return;
+      
+      document.getElementById('btn-confirm-delete').disabled = true;
+      document.getElementById('btn-confirm-delete').textContent = 'Menghapus...';
+      
+      if (window.dataSdk) {
+        const result = await window.dataSdk.delete(itemToDelete);
+        
+        document.getElementById('btn-confirm-delete').disabled = false;
+        document.getElementById('btn-confirm-delete').textContent = 'Hapus';
+        document.getElementById('delete-modal').classList.add('hidden');
+        
+        if (!result.isOk) {
+          showMessage('❌ Gagal menghapus data', 'error');
+        }
+      }
+      
+      deleteTargetId = null;
+    }
+
+    // Update statistics
+    function updateStatistics() {
+      const total = allJournalData.length;
+      if (total === 0) {
+        document.getElementById('stat-shalat-persen').textContent = '0%';
+        document.getElementById('stat-shalat-bar').style.width = '0%';
+        document.getElementById('stat-tarawih-persen').textContent = '0%';
+        document.getElementById('stat-tarawih-bar').style.width = '0%';
+        document.getElementById('stat-sahur-persen').textContent = '0%';
+        document.getElementById('stat-sahur-bar').style.width = '0%';
+        document.getElementById('stat-quran-persen').textContent = '0%';
+        document.getElementById('stat-quran-bar').style.width = '0%';
+        document.getElementById('stat-sedekah-persen').textContent = '0%';
+        document.getElementById('stat-sedekah-bar').style.width = '0%';
+        document.getElementById('stat-total-entries').textContent = '0';
+        document.getElementById('stat-total-tarawih').textContent = '0';
+        document.getElementById('stat-total-quran').textContent = '0';
+        document.getElementById('badges-container').innerHTML = '<p class="text-gray-500 text-sm">Belum ada lencana</p>';
+        return;
+      }
+
+      // Calculate statistics
+      let totalShalat = 0;
+      let perfectShalat = 0;
+      let totalTarawih = 0;
+      let totalSahur = 0;
+      let totalQuran = 0;
+      let totalSedekah = 0;
+
+      allJournalData.forEach(item => {
+        const shalatCount = [item.subuh, item.dzuhur, item.ashar, item.maghrib, item.isya].filter(Boolean).length;
+        totalShalat += shalatCount;
+        if (shalatCount === 5) perfectShalat++;
+        if (item.tarawih) totalTarawih++;
+        if (item.sahur) totalSahur++;
+        if (item.baca_quran) totalQuran++;
+        if (item.sedekah) totalSedekah++;
+      });
+
+      const shalatPersen = Math.round((totalShalat / (total * 5)) * 100);
+      const tarawihPersen = Math.round((totalTarawih / total) * 100);
+      const sahurPersen = Math.round((totalSahur / total) * 100);
+      const quranPersen = Math.round((totalQuran / total) * 100);
+      const sedekahPersen = Math.round((totalSedekah / total) * 100);
+
+      document.getElementById('stat-shalat-persen').textContent = shalatPersen + '%';
+      document.getElementById('stat-shalat-bar').style.width = shalatPersen + '%';
+      document.getElementById('stat-tarawih-persen').textContent = tarawihPersen + '%';
+      document.getElementById('stat-tarawih-bar').style.width = tarawihPersen + '%';
+      document.getElementById('stat-sahur-persen').textContent = sahurPersen + '%';
+      document.getElementById('stat-sahur-bar').style.width = sahurPersen + '%';
+      document.getElementById('stat-quran-persen').textContent = quranPersen + '%';
+      document.getElementById('stat-quran-bar').style.width = quranPersen + '%';
+      document.getElementById('stat-sedekah-persen').textContent = sedekahPersen + '%';
+      document.getElementById('stat-sedekah-bar').style.width = sedekahPersen + '%';
+
+      document.getElementById('stat-total-entries').textContent = total;
+      document.getElementById('stat-total-tarawih').textContent = totalTarawih;
+      document.getElementById('stat-total-quran').textContent = totalQuran;
+
+      // Update badges
+      const badges = [];
+      if (perfectShalat >= 7) badges.push({ name: '🏅 Shalat Sempurna', desc: '7+ hari shalat lengkap' });
+      if (totalSahur >= 10) badges.push({ name: '🌟 Sahur Master', desc: '10+ kali sahur' });
+      if (totalTarawih >= 10) badges.push({ name: '⭐ Malam Berkah', desc: '10+ kali tarawih' });
+      if (totalQuran >= 15) badges.push({ name: '📖 Pecinta Quran', desc: '15+ kali mengaji' });
+      if (totalSedekah >= 5) badges.push({ name: '💝 Hati Dermawan', desc: '5+ kali sedekah' });
+
+      const badgesContainer = document.getElementById('badges-container');
+      if (badges.length > 0) {
+        badgesContainer.innerHTML = badges.map(b => 
+          `<div class="badge-shine text-white px-3 py-2 rounded-xl text-sm font-medium" title="${b.desc}">${b.name}</div>`
+        ).join('');
+      } else {
+        badgesContainer.innerHTML = '<p class="text-gray-500 text-sm">Terus beribadah untuk mendapatkan lencana!</p>';
+      }
+    }
+
+    // Update leaderboard
+    function updateLeaderboard() {
+      const listEl = document.getElementById('leaderboard-list');
+      
+      if (allJournalData.length === 0) {
+        listEl.innerHTML = '<p class="text-gray-500 text-center py-8">Belum ada data untuk ditampilkan</p>';
+        return;
+      }
+
+      // Group by student name and calculate scores
+      const studentScores = {};
+      
+      allJournalData.forEach(item => {
+        const key = `${item.nama}-${item.kelas}`;
+        if (!studentScores[key]) {
+          studentScores[key] = {
+            nama: item.nama,
+            kelas: item.kelas,
+            totalDays: 0,
+            totalScore: 0,
+            perfectDays: 0
+          };
+        }
+        
+        const shalatCount = [item.subuh, item.dzuhur, item.ashar, item.maghrib, item.isya].filter(Boolean).length;
+        const dayScore = shalatCount + (item.tarawih ? 2 : 0) + (item.sahur ? 1 : 0) + (item.baca_quran ? 1 : 0) + (item.sedekah ? 1 : 0);
+        
+        studentScores[key].totalDays++;
+        studentScores[key].totalScore += dayScore;
+        if (shalatCount === 5) studentScores[key].perfectDays++;
+      });
+
+      // Sort by total score
+      const sortedStudents = Object.values(studentScores)
+        .sort((a, b) => b.totalScore - a.totalScore)
+        .slice(0, 10);
+
+      listEl.innerHTML = sortedStudents.map((student, index) => {
+        let rankClass = 'bg-gray-100';
+        let rankIcon = `${index + 1}`;
+        
+        if (index === 0) {
+          rankClass = 'leaderboard-gold text-white';
+          rankIcon = '🥇';
+        } else if (index === 1) {
+          rankClass = 'leaderboard-silver text-white';
+          rankIcon = '🥈';
+        } else if (index === 2) {
+          rankClass = 'leaderboard-bronze text-white';
+          rankIcon = '🥉';
+        }
+
+        return `
+          <div class="flex items-center gap-3 p-3 ${rankClass} rounded-xl">
+            <div class="w-10 h-10 flex items-center justify-center font-bold text-lg rounded-full ${index > 2 ? 'bg-emerald-100 text-emerald-700' : ''}">
+              ${rankIcon}
+            </div>
+            <div class="flex-1">
+              <h4 class="font-bold ${index < 3 ? 'text-white' : 'text-gray-800'}">${student.nama}</h4>
+              <p class="text-sm ${index < 3 ? 'text-white/80' : 'text-gray-600'}">Kelas ${student.kelas} • ${student.totalDays} hari</p>
+            </div>
+            <div class="text-right">
+              <p class="font-bold text-lg ${index < 3 ? 'text-white' : 'text-emerald-600'}">${student.totalScore}</p>
+              <p class="text-xs ${index < 3 ? 'text-white/80' : 'text-gray-500'}">poin</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Search and filter listeners
+    document.getElementById('search-nama').addEventListener('input', (e) => {
+      currentSearchTerm = e.target.value;
+      renderRiwayat();
+    });
+
+    document.getElementById('filter-kelas').addEventListener('change', (e) => {
+      currentFilterKelas = e.target.value;
+      renderRiwayat();
+    });
+
+    // Export to PDF
+    async function exportToPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      
+      let filteredData = allJournalData;
+      if (currentSearchTerm) {
+        filteredData = filteredData.filter(item => 
+          item.nama.toLowerCase().includes(currentSearchTerm.toLowerCase())
+        );
+      }
+      if (currentFilterKelas) {
+        filteredData = filteredData.filter(item => item.kelas === currentFilterKelas);
+      }
+      
+      if (filteredData.length === 0) {
+        showMessage('⚠️ Tidak ada data untuk di-export', 'warning');
+        return;
+      }
+
+      // Header
+      doc.setFontSize(18);
+      doc.setTextColor(6, 78, 59);
+      doc.text('Jurnal Ramadhan', 105, 20, { align: 'center' });
+      doc.setFontSize(12);
+      doc.text('SD Negeri 008 Purnama', 105, 28, { align: 'center' });
+      
+      doc.setFontSize(10);
+      doc.setTextColor(100);
+      doc.text(`Dicetak: ${new Date().toLocaleDateString('id-ID')}`, 105, 35, { align: 'center' });
+      
+      // Table header
+      let y = 50;
+      doc.setFillColor(6, 78, 59);
+      doc.rect(14, y - 5, 182, 10, 'F');
+      doc.setTextColor(255);
+      doc.setFontSize(9);
+      doc.text('Nama', 16, y);
+      doc.text('Kelas', 60, y);
+      doc.text('Tanggal', 80, y);
+      doc.text('Shalat', 110, y);
+      doc.text('Kegiatan', 140, y);
+      
+      y += 10;
+      doc.setTextColor(0);
+      
+      filteredData.slice(0, 30).forEach((item, index) => {
+        if (y > 270) {
+          doc.addPage();
+          y = 20;
+        }
+        
+        const shalatCount = [item.subuh, item.dzuhur, item.ashar, item.maghrib, item.isya].filter(Boolean).length;
+        const kegiatan = [];
+        if (item.tarawih) kegiatan.push('T');
+        if (item.sahur) kegiatan.push('S');
+        if (item.baca_quran) kegiatan.push('Q');
+        if (item.sedekah) kegiatan.push('D');
+        
+        if (index % 2 === 0) {
+          doc.setFillColor(240, 253, 244);
+          doc.rect(14, y - 4, 182, 8, 'F');
+        }
+        
+        doc.text(item.nama.substring(0, 20), 16, y);
+        doc.text(item.kelas, 60, y);
+        doc.text(new Date(item.tanggal).toLocaleDateString('id-ID'), 80, y);
+        doc.text(`${shalatCount}/5`, 110, y);
+        doc.text(kegiatan.join(', ') || '-', 140, y);
+        
+        y += 8;
+      });
+      
+      // Footer
+      doc.setFontSize(8);
+      doc.setTextColor(150);
+      doc.text('T=Tarawih, S=Sahur, Q=Quran, D=Sedekah', 14, 285);
+      
+      doc.save('jurnal-ramadhan.pdf');
+      showMessage('✅ PDF berhasil diunduh!', 'success');
+    }
+
+    // Initialize app
+    initApp();
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cf54ea2276787d8',t:'MTc3MTMzMTU0My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
